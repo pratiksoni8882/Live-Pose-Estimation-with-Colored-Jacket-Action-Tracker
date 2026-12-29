@@ -1,5 +1,6 @@
 # TRACK THE PERSON WEARING THE COLOURED JACKET
 
+import argparse
 import cv2
 import numpy as np
 import math
@@ -8,10 +9,42 @@ from ultralytics import YOLO
 from rtmlib import RTMPose
 
 # =========================================================
+# COMMAND-LINE ARGUMENTS
+# =========================================================
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Live Pose Estimation & Colored-Jacket Action Tracker"
+    )
+    parser.add_argument(
+        "--source",
+        type=str,
+        default="0",
+        help="Camera index (e.g., '0') or path to video file (default: '0')"
+    )
+    parser.add_argument(
+        "--color",
+        type=str,
+        default="RED",
+        choices=["RED", "ORANGE", "YELLOW", "GREEN", "BLUE", "PINK"],
+        help="Target jacket color to track (default: RED)"
+    )
+    parser.add_argument(
+        "--device",
+        type=str,
+        default="cpu",
+        choices=["cpu", "cuda"],
+        help="Execution device for RTMPose hand model (default: cpu)"
+    )
+    return parser.parse_args()
+
+args = parse_args()
+
+# =========================================================
 # CONFIGURATION
 # =========================================================
 
-VIDEO_PATH = r"child_instructor_8_actions.mp4"
+VIDEO_SOURCE = int(args.source) if args.source.isdigit() else args.source
 
 MODEL_PATH = "yolov8n-pose.pt"
 
